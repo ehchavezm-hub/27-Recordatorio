@@ -1,14 +1,14 @@
 # Alcance: app de recordatorios multipropósito
 
-Verificado contra el historial de la conversación. Aún no incluye fases ni tecnología.
+Versión 2. Incluye las decisiones tomadas después de construir el Nivel 1. La tecnología y el diseño técnico están en [arquitectura.md](arquitectura.md).
 
 ## Definiciones generales
 
 | # | Definición |
 |---|---|
-| G1 | Plataformas: web, Android, iOS y escritorio |
+| G1 | Plataformas: web, Android, iOS y escritorio. Equipos de uso: iPhone, Android y laptops |
 | G2 | Idioma: solo español |
-| G3 | Dos niveles: una persona (Nivel 1) y varias personas (Nivel 2) |
+| G3 | Dos niveles: una persona (Nivel 1) y varias personas (Nivel 2). Entre ambos, una etapa intermedia: la misma persona en varios equipos |
 | G4 | Todo el proyecto se guarda en https://github.com/ehchavezm-hub/27-Recordatorio |
 
 ## Quién la usa
@@ -18,7 +18,13 @@ Verificado contra el historial de la conversación. Aún no incluye fases ni tec
 
 ## Nivel 1: una persona
 
-Sin nube: los datos se guardan en el dispositivo.
+Construido sin nube: los datos se guardan en cada dispositivo. El estado de cada punto está en [app/README.md](../app/README.md).
+
+Publicado en:
+
+- Web: https://ehchavezm-hub.github.io/27-Recordatorio/
+- Android (APK): https://ehchavezm-hub.github.io/27-Recordatorio/recordatorios.apk
+- iPhone (.ipa sin firmar): https://github.com/ehchavezm-hub/27-Recordatorio/releases/download/iphone/recordatorios.ipa
 
 ### Cuenta
 - 1.2 Zona horaria general y preferencias de notificación
@@ -90,21 +96,59 @@ Sin nube: los datos se guardan en el dispositivo.
 ### Inteligencia artificial
 - 13.1 Sugerencias automáticas o agrupación inteligente
 
+## Etapa intermedia: la misma persona en varios equipos
+
+Decidida, todavía sin programar. El diseño está por aprobar.
+
+### Requisitos
+- Los mismos recordatorios en el iPhone, el teléfono Android, la laptop de la empresa y la laptop personal
+- Avisos en todos los equipos
+- Usar las mínimas herramientas posibles, sin servidor propio
+- Opciones gratuitas
+
+### Puntos que se adelantan del Nivel 2
+- 1.1 Inicio de sesión, en esta etapa solo con Google
+- 11.4 Sincronización entre dispositivos y al volver la conexión
+- 19.1 Los recordatorios que ya existan en cada equipo se suben y se juntan
+
+### Cómo se cubre
+
+| Necesidad | Solución |
+|---|---|
+| Datos compartidos | Neon |
+| Inicio de sesión | Cuenta de Google, a través de Neon |
+| Avisos a la hora | Google Calendar, en un calendario propio "Recordatorios" |
+| Adjuntos y copias | Google Drive, en una carpeta oculta de la app. La copia en archivo se mantiene |
+| App en iPhone y Android | La web, agregada a la pantalla de inicio |
+| App en laptops | La web, en el navegador |
+
+El APK de Android se queda como está: guarda solo en el teléfono y no se sincroniza.
+
+### Cambios frente al Nivel 1
+- Los datos salen del dispositivo: quedan en Neon, y en Google Calendar los títulos y descripciones
+- 2.7 y 2.8: con Google Calendar no se consigue la alarma que suena con el iPhone en silencio
+- 5.5: Calendar no permite un aviso mudo según la hora; falta decidir cómo tratar el horario silencioso
+- Solo podrán usar la app los correos autorizados
+
+### Por decidir
+- Horario silencioso: crear esos eventos sin aviso, o avisar igual
+- Qué correos, además del propio, pueden usar la app
+- Aprobar el diseño para empezar por la prueba inicial
+
 ## Nivel 2: varias personas
 
-Con nube: se buscarán opciones gratuitas.
+Con nube: se buscarán opciones gratuitas. Los datos seguirían en Neon; falta definir con qué se envían los avisos entre personas y el correo.
 
-Incluye todo el Nivel 1, más:
+Incluye todo el Nivel 1 y la etapa intermedia, más:
 
 ### Funciones que requieren nube
-- 1.1 Inicio de sesión con Google o Apple
+- 1.1 Inicio de sesión con Apple (el de Google se adelanta a la etapa intermedia)
 - 1.5 Borrar cuenta y todos sus datos
 - 5.7 Notificación en navegador con la app cerrada
 - 5.3 Correo electrónico
-- 11.4 Sincronización entre dispositivos y al volver la conexión
 
 ### Paso del Nivel 1 al Nivel 2
-- 19.1 Quien pasa al Nivel 2 se lleva todos sus recordatorios
+- 19.1 Quien pasa al Nivel 2 se lleva todos sus recordatorios (se resuelve en la etapa intermedia)
 
 ### Asignación (lo más importante)
 - 14.1 Asignar un recordatorio a una o varias personas del grupo a la vez
@@ -127,6 +171,18 @@ Incluye todo el Nivel 1, más:
 
 ### Notificaciones compartidas
 - 18.1 Avisar a otros miembros cuando se les asigna o completa algo
+
+## Diseño y uso
+
+- Tema claro, nunca oscuro
+- Letra Figtree, sin negritas salvo que sea imprescindible
+- Usar los colores de la paleta en toda la app, que se vea viva
+- Tamaños de letra adecuados para teléfono y parejos entre sí
+- Lista y etiquetas en un combo, con opción de agregar y editar
+- Ejemplos claros de categoría, lista y etiqueta para quien usa la app
+- Cada prioridad con su color
+- Plantillas disponibles: Viaje y Mudanza
+- Pendiente: que el enlace de la app no muestre el nombre de su autor
 
 ## Diseño: paleta de colores de la app (Paleta 01, "Papel y tinta", clara)
 
@@ -154,6 +210,7 @@ Incluye todo el Nivel 1, más:
 ## Decisión sobre los datos
 
 - Nivel 1: sin nube.
+- Etapa intermedia: Neon para los datos; Google para el inicio de sesión, los avisos y los archivos.
 - Nivel 2: con nube, buscando opciones gratuitas.
 
 ## Viabilidad por verificar
@@ -165,3 +222,5 @@ Incluye todo el Nivel 1, más:
 | 5.6, 6.1 a 6.3, 9.1 | Dependen del dispositivo y probablemente requieran apps nativas |
 | 8.2 | Sin verificar |
 | 11.1 | No se ha comprobado qué permiten exportar Google Keep y Apple Recordatorios |
+| Etapa intermedia | Que la laptop de la empresa permita Neon, Google y las cuentas personales |
+| Etapa intermedia | Que el inicio de sesión y el permiso de Google funcionen en la web instalada en el iPhone y en Android |
