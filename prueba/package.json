@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "scripts": { "build": "esbuild app.js --bundle --minify --format=iife --outfile=dist/app.js && cp index.html manifest.json figtree.ttf dist/" },
+  "dependencies": { "@neon/neon-js": "0.10.5" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}

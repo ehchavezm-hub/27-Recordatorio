@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#A65E3A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<title>Prueba de Google y Neon</title>
+<style>
+@font-face{font-family:Figtree;src:url(figtree.ttf);font-weight:400}
+*{box-sizing:border-box;font-weight:400}
+body{margin:0;background:#FFFFFF;color:#141414;font:16px/1.5 Figtree,sans-serif}
+header{background:#A65E3A;color:#FFFFFF;padding:14px 16px;font-size:18px}
+main{max-width:520px;margin:0 auto;padding:16px}
+section{border-radius:12px;padding:14px;margin-bottom:14px}
+.a{background:#E3EBF0}.b{background:#F6E7DE}.c{background:#E9EEE4}.d{background:#F1E3BF}
+h2{font-size:17px;margin:0 0 8px}
+label{display:block;font-size:14px;color:#2F4858;margin-top:8px}
+input{width:100%;font:16px Figtree,sans-serif;padding:10px;border:1px solid #6B7078;border-radius:8px;background:#FFFFFF;color:#141414}
+button{width:100%;margin-top:10px;font:16px Figtree,sans-serif;padding:12px;border:0;border-radius:8px;background:#2F4858;color:#FFFFFF}
+p{margin:8px 0 0}ul{padding-left:20px;margin:8px 0 0}
+.estado{font-size:14px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header>Prueba de Google y Neon</header>
+<main>
+<section class="d"><h2>Configuración</h2>
+<label for="auth">Auth URL de Neon</label><input id="auth" autocapitalize="off" spellcheck="false">
+<label for="data">Data API URL de Neon</label><input id="data" autocapitalize="off" spellcheck="false">
+<label for="google">ID de cliente de Google (solo para el paso 3)</label><input id="google" autocapitalize="off" spellcheck="false">
+<button id="guardar">Guardar configuración</button>
+<button id="enlace">Copiar enlace para otro equipo</button>
+<p class="estado" id="e0"></p></section>
+
+<section class="a"><h2>1. Entrar con Google</h2>
+<button id="entrar">Entrar con Google</button>
+<button id="salir">Salir</button>
+<p class="estado" id="e1">Sin comprobar</p></section>
+
+<section class="b"><h2>2. Guardar en Neon</h2>
+<label for="titulo">Recordatorio de prueba</label><input id="titulo" value="Llamar a casa">
+<button id="crear">Guardar</button>
+<button id="ver">Ver los guardados</button>
+<p class="estado" id="e2">Sin comprobar</p><ul id="lista"></ul></section>
+
+<section class="c"><h2>3. Aviso en Google Calendar</h2>
+<button id="conectar">Conectar con Google</button>
+<button id="evento">Crear aviso para dentro de 3 minutos</button>
+<p class="estado" id="e3">Sin comprobar</p></section>
+
+<section class="d"><h2>Resultado</h2>
+<button id="copiar">Copiar resultado</button>
+<p class="estado" id="e4"></p></section>
+</main>
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script src="app.js"></script>
+</body>
+</html>
