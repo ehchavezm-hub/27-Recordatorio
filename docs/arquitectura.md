@@ -4,7 +4,7 @@ Versión 2. Reemplaza a la anterior, que usaba Supabase. Es el diseño para revi
 
 ## 1. Objetivo y alcance
 
-Los mismos recordatorios en el iPhone, la laptop de la empresa y la laptop personal, con avisos en los tres.
+Los mismos recordatorios en el iPhone, el teléfono Android, la laptop de la empresa y la laptop personal, con avisos en todos.
 
 Entra en esta etapa: lo ya construido del Nivel 1, más inicio de sesión, sincronización, adjuntos y copias en Drive y avisos por Google Calendar. Con esto se adelantan los ítems 1.1 (solo Google), 11.4 y 19.1 del Nivel 2.
 
@@ -27,9 +27,9 @@ Decisiones tomadas: Google y Neon, con las mínimas herramientas posibles y sin 
 Cuentas que administras: Neon y Google, además de GitHub que ya usas.
 
 ```
-   iPhone            Laptop empresa        Laptop personal
-     |                     |                      |
-     +---------------------+----------------------+
+   iPhone        Android        Laptop empresa     Laptop personal
+     |              |                 |                   |
+     +--------------+--------+--------+-------------------+
                            |
                 App web (GitHub Pages)
              copia local en cada equipo
@@ -48,9 +48,10 @@ Cuentas que administras: Neon y Google, además de GitHub que ya usas.
 | Equipo | App | Avisos |
 |---|---|---|
 | iPhone | Web agregada a la pantalla de inicio | App Google Calendar instalada, con notificaciones permitidas |
+| Android | Web agregada a la pantalla de inicio, desde Chrome | App Google Calendar, con notificaciones permitidas |
 | Laptops | Web en el navegador | Google Calendar abierto en el navegador, con notificaciones permitidas |
 
-El APK de Android sigue funcionando como hoy, solo en el teléfono. Sincronizarlo queda para después.
+En Android se usa la web, no el APK. El APK actual sigue guardando solo en el teléfono y no se sincroniza. Si ya anotaste algo en él, se pasa a la web con la copia de seguridad en archivo.
 
 ## 4. Inicio de sesión y permisos de Google
 
@@ -187,12 +188,12 @@ Como la app trabaja sobre la copia local, ese despertar no detiene las pantallas
 
 | Fase | Contenido | Se da por buena cuando |
 |---|---|---|
-| 0. Prueba | Entrar con Google, guardar un recordatorio en Neon y crear un evento | Funciona en los tres equipos |
+| 0. Prueba | Entrar con Google, guardar un recordatorio en Neon y crear un evento | Funciona en iPhone, Android y laptops |
 | 1. Base | Tablas, reglas de acceso y lista de correos | Una cuenta no puede ver lo de otra |
 | 2. Sincronización | Envío, recepción, borrados y primera subida | Un cambio hecho en un equipo aparece en los otros, también tras estar sin conexión |
 | 3. Avisos | Calendario propio y repeticiones | Llega el aviso al iPhone con la app cerrada |
 | 4. Drive | Adjuntos y copias | Un adjunto se abre en otro equipo |
-| 5. Publicación | Web actualizada y guía de instalación | Los tres equipos usan la versión nueva |
+| 5. Publicación | Web actualizada y guía de instalación | Todos los equipos usan la versión nueva |
 
 La fase 0 decide si el diseño sirve. Si falla, se ajusta antes de seguir.
 
@@ -201,7 +202,7 @@ La fase 0 decide si el diseño sirve. Si falla, se ajusta antes de seguir.
 1. Crear un proyecto en Neon solo para esta app y activar la Data API y el inicio de sesión.
 2. Ejecutar en el editor SQL de Neon los archivos que yo prepare.
 3. Crear un proyecto en Google Cloud, activar Calendar y Drive, crear el ID de cliente web y agregar los usuarios de prueba.
-4. En el iPhone, instalar Google Calendar y permitir notificaciones.
+4. En el iPhone y en Android, tener Google Calendar y permitir sus notificaciones.
 
 Te daré cada paso en su momento. No envíes contraseñas ni cadenas de conexión por el chat.
 

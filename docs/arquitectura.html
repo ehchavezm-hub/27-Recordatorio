@@ -6,7 +6,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #e3e1dc;padding
 <h1>Arquitectura detallada: app de recordatorios</h1>
 <p>Versión 2. Reemplaza a la anterior, que usaba Supabase. Es el diseño para revisar: la sincronización y los avisos por Calendar todavía no están programados.</p>
 <h2>1. Objetivo y alcance</h2>
-<p>Los mismos recordatorios en el iPhone, la laptop de la empresa y la laptop personal, con avisos en los tres.</p>
+<p>Los mismos recordatorios en el iPhone, el teléfono Android, la laptop de la empresa y la laptop personal, con avisos en todos.</p>
 <p>Entra en esta etapa: lo ya construido del Nivel 1, más inicio de sesión, sincronización, adjuntos y copias en Drive y avisos por Google Calendar. Con esto se adelantan los ítems 1.1 (solo Google), 11.4 y 19.1 del Nivel 2.</p>
 <p>Queda para después: grupos, asignación, compartir, comentarios, actividad y correo.</p>
 <p>Decisiones tomadas: Google y Neon, con las mínimas herramientas posibles y sin servidor propio.</p>
@@ -50,9 +50,9 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #e3e1dc;padding
 </tbody>
 </table>
 <p>Cuentas que administras: Neon y Google, además de GitHub que ya usas.</p>
-<pre><code>   iPhone            Laptop empresa        Laptop personal
-     |                     |                      |
-     +---------------------+----------------------+
+<pre><code>   iPhone        Android        Laptop empresa     Laptop personal
+     |              |                 |                   |
+     +--------------+--------+--------+-------------------+
                            |
                 App web (GitHub Pages)
              copia local en cada equipo
@@ -81,13 +81,18 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #e3e1dc;padding
 <td>App Google Calendar instalada, con notificaciones permitidas</td>
 </tr>
 <tr>
+<td>Android</td>
+<td>Web agregada a la pantalla de inicio, desde Chrome</td>
+<td>App Google Calendar, con notificaciones permitidas</td>
+</tr>
+<tr>
 <td>Laptops</td>
 <td>Web en el navegador</td>
 <td>Google Calendar abierto en el navegador, con notificaciones permitidas</td>
 </tr>
 </tbody>
 </table>
-<p>El APK de Android sigue funcionando como hoy, solo en el teléfono. Sincronizarlo queda para después.</p>
+<p>En Android se usa la web, no el APK. El APK actual sigue guardando solo en el teléfono y no se sincroniza. Si ya anotaste algo en él, se pasa a la web con la copia de seguridad en archivo.</p>
 <h2>4. Inicio de sesión y permisos de Google</h2>
 <p>Son dos pasos distintos, y los dos usan tu cuenta de Google.</p>
 <ol>
@@ -365,7 +370,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #e3e1dc;padding
 <tr>
 <td>0. Prueba</td>
 <td>Entrar con Google, guardar un recordatorio en Neon y crear un evento</td>
-<td>Funciona en los tres equipos</td>
+<td>Funciona en iPhone, Android y laptops</td>
 </tr>
 <tr>
 <td>1. Base</td>
@@ -390,7 +395,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #e3e1dc;padding
 <tr>
 <td>5. Publicación</td>
 <td>Web actualizada y guía de instalación</td>
-<td>Los tres equipos usan la versión nueva</td>
+<td>Todos los equipos usan la versión nueva</td>
 </tr>
 </tbody>
 </table>
@@ -400,7 +405,7 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #e3e1dc;padding
 <li>Crear un proyecto en Neon solo para esta app y activar la Data API y el inicio de sesión.</li>
 <li>Ejecutar en el editor SQL de Neon los archivos que yo prepare.</li>
 <li>Crear un proyecto en Google Cloud, activar Calendar y Drive, crear el ID de cliente web y agregar los usuarios de prueba.</li>
-<li>En el iPhone, instalar Google Calendar y permitir notificaciones.</li>
+<li>En el iPhone y en Android, tener Google Calendar y permitir sus notificaciones.</li>
 </ol>
 <p>Te daré cada paso en su momento. No envíes contraseñas ni cadenas de conexión por el chat.</p>
 <h2>14. Decisiones pendientes</h2>
