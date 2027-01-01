@@ -207,13 +207,18 @@ class _EditorState extends State<Editor> {
   Widget _comboLista() {
     final actual = a.listas.where((l) => l.id == d.listaId).firstOrNull;
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: DropdownButtonFormField<String?>(
             key: ValueKey('lista-${actual?.id}-${actual?.nombre}'),
             initialValue: actual?.id,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Lista'),
+            decoration: const InputDecoration(
+              labelText: 'Lista',
+              helperText: 'Junta las tareas de un mismo plan. Ej.: Viaje a Cusco, Mudanza',
+              helperMaxLines: 3,
+            ),
             items: [
               const DropdownMenuItem(value: null, child: Text('Sin lista')),
               for (final l in a.listas)
@@ -257,6 +262,7 @@ class _EditorState extends State<Editor> {
   });
 
   Widget _comboEtiquetas() => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Expanded(
         child: MenuAnchor(
@@ -301,6 +307,8 @@ class _EditorState extends State<Editor> {
             child: InputDecorator(
               decoration: const InputDecoration(
                 labelText: 'Etiquetas',
+                helperText: 'Palabras para encontrarlo. Varias. Ej.: llamar, banco, mamá',
+                helperMaxLines: 3,
                 suffixIcon: Icon(Icons.arrow_drop_down),
               ),
               child: d.etiquetas.isEmpty
@@ -527,7 +535,11 @@ class _EditorState extends State<Editor> {
               DropdownButtonFormField<String?>(
                 key: ValueKey('cat-${d.categoriaId}'),
                 initialValue: d.categoriaId,
-                decoration: const InputDecoration(labelText: 'Categoría'),
+                decoration: const InputDecoration(
+                  labelText: 'Categoría',
+                  helperText: 'El área a la que pertenece. Solo una. Ej.: Salud, Trabajo, Casa',
+                  helperMaxLines: 3,
+                ),
                 items: [
                   const DropdownMenuItem(
                     value: null,
