@@ -470,10 +470,16 @@ class _EditorState extends State<Editor> {
               DropdownButtonFormField<int>(
                 initialValue: d.prioridad,
                 decoration: const InputDecoration(labelText: 'Prioridad'),
-                items: const [
-                  DropdownMenuItem(value: 2, child: Text('Alta')),
-                  DropdownMenuItem(value: 1, child: Text('Media')),
-                  DropdownMenuItem(value: 0, child: Text('Baja')),
+                items: [
+                  for (final (valor, nombre) in const [
+                    (2, 'Alta'),
+                    (1, 'Media'),
+                    (0, 'Baja'),
+                  ])
+                    DropdownMenuItem(
+                      value: valor,
+                      child: Pastilla(nombre, coloresPrioridad[valor]),
+                    ),
                 ],
                 onChanged: (v) => d.prioridad = v ?? 1,
               ),
