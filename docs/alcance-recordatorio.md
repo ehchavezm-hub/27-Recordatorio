@@ -9,6 +9,7 @@ Verificado contra el historial de la conversación. Aún no incluye fases ni tec
 | G1 | Plataformas: web, Android, iOS y escritorio |
 | G2 | Idioma: solo español |
 | G3 | Dos niveles: una persona (Nivel 1) y varias personas (Nivel 2) |
+| G4 | Todo el proyecto se guarda en https://github.com/ehchavezm-hub/27-Recordatorio |
 
 ## Quién la usa
 
