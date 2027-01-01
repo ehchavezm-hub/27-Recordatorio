@@ -139,8 +139,9 @@ class VistaListas extends StatelessWidget {
       Text('Listas', style: titulo),
       for (final l in a.listas)
         Card(
+          color: claro(azul),
           child: ListTile(
-            leading: const Icon(Icons.list_alt),
+            leading: const Icon(Icons.list_alt, color: azul),
             title: Text(l.nombre),
             subtitle: Text(
               '${a.recordatorios.where((r) => r.listaId == l.id).length} recordatorios',
@@ -206,6 +207,7 @@ class VistaListas extends StatelessWidget {
       Text('Categorías', style: titulo),
       for (final c in a.categorias)
         Card(
+          color: claro(Color(c.color)),
           child: ListTile(
             leading: Icon(
               iconosCategoria[c.icono] ?? Icons.label_outline,

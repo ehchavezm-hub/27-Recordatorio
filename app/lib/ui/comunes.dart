@@ -176,15 +176,22 @@ class Tarjeta extends StatelessWidget {
         'pospuesto hasta ${DateFormat('d MMM HH:mm', 'es').format(momentoDe(r).toLocal())}',
       if (!activo) r.estado,
     ].join(' · ');
+    final color = cat != null
+        ? Color(cat.color)
+        : coloresPrioridad[r.prioridad];
     final extras = [
-      if (cat != null) cat.nombre,
-      'Prioridad ${const ['baja', 'media', 'alta'][r.prioridad]}',
       if (tipoDe(r) != TipoRepeticion.ninguna) tipoDe(r).nombre,
       for (final e in almacen.etiquetas[r.id] ?? const <String>[]) '#$e',
       if (falladas > 0) 'Incumplidas: $falladas',
     ].join(' · ');
 
     return Card(
+      clipBehavior: Clip.antiAlias,
+      color: claro(color, .09),
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: color, width: 1.5),
+        borderRadius: BorderRadius.circular(14),
+      ),
       child: Column(
         children: [
           ListTile(
@@ -230,7 +237,21 @@ class Tarjeta extends StatelessWidget {
                     color: vencido ? acento : secundario,
                   ),
                 ),
-                Text(extras, style: textos.bodySmall),
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      Pastilla(
+                        'Prioridad ${const ['baja', 'media', 'alta'][r.prioridad]}',
+                        coloresPrioridad[r.prioridad],
+                      ),
+                      if (cat != null) Pastilla(cat.nombre, Color(cat.color)),
+                    ],
+                  ),
+                ),
+                if (extras.isNotEmpty) Text(extras, style: textos.bodySmall),
               ],
             ),
             trailing: Row(

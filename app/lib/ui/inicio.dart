@@ -8,6 +8,17 @@ import 'organizar.dart';
 import 'tema.dart';
 import 'vistas.dart';
 
+const _coloresMenu = [
+  acento,
+  azul,
+  dorado,
+  verde,
+  azul,
+  acento,
+  secundario,
+  verde,
+];
+
 const _secciones = <(String, IconData)>[
   ('Hoy', Icons.today_outlined),
   ('Próximos', Icons.upcoming_outlined),
@@ -42,23 +53,43 @@ class _InicioState extends State<Inicio> {
     _ => VistaAjustes(a),
   };
 
-  Widget _menu(bool enCajon) => ListView(
-    padding: const EdgeInsets.all(8),
-    children: [
-      for (final (i, (nombre, icono)) in _secciones.indexed)
-        ListTile(
-          leading: Icon(icono, color: i == seccion ? acento : secundario),
-          title: Text(nombre),
-          selected: i == seccion,
-          selectedColor: tinta,
-          selectedTileColor: suave,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          onTap: () {
-            setState(() => seccion = i);
-            if (enCajon) Navigator.pop(context);
-          },
-        ),
-    ],
+  Widget _menu(bool enCajon) => ColoredBox(
+    color: claro(dorado, .16),
+    child: ListView(
+      padding: const EdgeInsets.all(8),
+      children: [
+        for (final (i, (nombre, icono)) in _secciones.indexed)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            // Material propio: así se ve el color de la opción elegida.
+            child: Material(
+              color: i == seccion ? _coloresMenu[i] : Colors.transparent,
+              borderRadius: BorderRadius.circular(10),
+              child: ListTile(
+                leading: CircleAvatar(
+                  radius: 17,
+                  backgroundColor: i == seccion ? fondo : _coloresMenu[i],
+                  child: Icon(
+                    icono,
+                    size: 19,
+                    color: i == seccion ? tinta : textoSobre(_coloresMenu[i]),
+                  ),
+                ),
+                title: Text(nombre),
+                selected: i == seccion,
+                selectedColor: textoSobre(_coloresMenu[i]),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                onTap: () {
+                  setState(() => seccion = i);
+                  if (enCajon) Navigator.pop(context);
+                },
+              ),
+            ),
+          ),
+      ],
+    ),
   );
 
   /// Aviso dentro de la app.

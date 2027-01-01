@@ -54,7 +54,35 @@ class VistaFechas extends StatelessWidget {
     }
 
     final l = a.recordatorios.where(entra).toList();
+    final (rotulo, tono) = switch (filtro) {
+      Filtro.hoy => ('Para hoy', azul),
+      Filtro.proximos => ('Próximos', verde),
+      Filtro.vencidos => ('Vencidos', acento),
+    };
     return columna([
+      Container(
+        padding: const EdgeInsets.all(16),
+        margin: const EdgeInsets.only(bottom: 8),
+        decoration: BoxDecoration(
+          color: tono,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          children: [
+            Text(
+              '${l.length}',
+              style: Theme.of(context).textTheme.displaySmall
+                  ?.copyWith(color: textoSobre(tono)),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              rotulo,
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(color: textoSobre(tono)),
+            ),
+          ],
+        ),
+      ),
       if (l.isEmpty)
         vacio(switch (filtro) {
           Filtro.hoy => 'No tienes recordatorios para hoy.',
@@ -151,9 +179,14 @@ class _VistaCalendarioState extends State<VistaCalendario> {
                     child: Container(
                       margin: const EdgeInsets.all(2),
                       decoration: BoxDecoration(
-                        color: elegido ? azul : (d == hoy ? suave : null),
+                        color: elegido
+                            ? azul
+                            : d == hoy
+                            ? verde
+                            : cuantos > 0
+                            ? dorado
+                            : claro(dorado, .22),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: linea),
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,

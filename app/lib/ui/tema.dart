@@ -11,6 +11,37 @@ const dorado = Color(0xFFC9A45C);
 const suave = Color(0xFFF6F5F1);
 const linea = Color(0xFFE3E1DC);
 
+/// Texto legible sobre cada color de la paleta.
+Color textoSobre(Color c) => c == verde || c == dorado ? tinta : fondo;
+
+/// Fondo claro de un color de la paleta.
+Color claro(Color c, [double fuerza = .14]) =>
+    Color.alphaBlend(c.withValues(alpha: fuerza), fondo);
+
+/// Colores de prioridad: baja, media, alta.
+const coloresPrioridad = [verde, dorado, acento];
+
+class Pastilla extends StatelessWidget {
+  const Pastilla(this.texto, this.color, {super.key});
+
+  final String texto;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(
+      texto,
+      style: Theme.of(context).textTheme.labelMedium
+          ?.copyWith(color: textoSobre(color)),
+    ),
+  );
+}
+
 const coloresCategoria = [azul, acento, verde, dorado, secundario, tinta];
 
 const iconosCategoria = <String, IconData>{
@@ -77,10 +108,14 @@ ThemeData temaClaro() {
     textTheme: textos,
     scaffoldBackgroundColor: fondo,
     appBarTheme: AppBarTheme(
-      backgroundColor: fondo,
-      foregroundColor: tinta,
-      surfaceTintColor: fondo,
-      titleTextStyle: textos.titleLarge,
+      backgroundColor: acento,
+      foregroundColor: fondo,
+      surfaceTintColor: acento,
+      titleTextStyle: textos.titleLarge?.copyWith(color: fondo),
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: azul,
+      foregroundColor: fondo,
     ),
     cardTheme: const CardThemeData(
       color: fondo,
