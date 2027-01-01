@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "pe.recordatorio.recordatorio"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37  // lo pide la librería de avisos
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

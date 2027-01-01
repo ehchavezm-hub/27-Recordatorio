@@ -28,6 +28,10 @@ flutter build web --release --no-web-resources-cdn
 flutter build linux --release
 ```
 
+```bash
+flutter build apk --release
+```
+
 Si se cambian las tablas de `lib/datos/db.dart`:
 
 ```bash
@@ -47,7 +51,8 @@ dart run build_runner build
 - Pruebas automáticas: 17 pasan y el análisis no reporta problemas
 - Web: compila; en Chromium se crearon recordatorios, con ancho de computadora y de teléfono, y siguieron ahí al recargar
 - Linux: compila, arranca y crea su base de datos
-- Android, iPhone, Windows y Mac: no se han compilado ni probado
+- Android: compila el archivo APK, firmado con la clave de pruebas; no se ha probado en un teléfono ni emulador
+- iPhone, Windows y Mac: no se han compilado ni probado
 - Avisos del sistema: no se han probado en ningún equipo
 
 ## Estado por punto del alcance
