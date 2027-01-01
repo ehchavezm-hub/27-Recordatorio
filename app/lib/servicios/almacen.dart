@@ -22,6 +22,7 @@ class Almacen extends ChangeNotifier {
   List<Recordatorio> papelera = [];
   List<Categoria> categorias = [];
   List<Lista> listas = [];
+  List<Etiqueta> todasEtiquetas = [];
   List<Subtarea> subtareas = [];
   List<Ocurrencia> ocurrencias = [];
   Map<String, List<String>> etiquetas = {};
@@ -73,9 +74,11 @@ class Almacen extends ChangeNotifier {
       db.subtareas,
     )..orderBy([(t) => OrderingTerm(expression: t.orden)])).get();
     ocurrencias = await db.select(db.ocurrencias).get();
-    final nombres = {
-      for (final e in await db.select(db.etiquetas).get()) e.id: e.nombre,
-    };
+    todasEtiquetas = await db.select(db.etiquetas).get()
+      ..sort(
+        (a, b) => a.nombre.toLowerCase().compareTo(b.nombre.toLowerCase()),
+      );
+    final nombres = {for (final e in todasEtiquetas) e.id: e.nombre};
     etiquetas = {};
     for (final m in await db.select(db.etiquetasDeRecordatorio).get()) {
       final n = nombres[m.etiquetaId];

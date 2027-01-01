@@ -61,7 +61,7 @@ class VistaFechas extends StatelessWidget {
     };
     return columna([
       Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
           color: tono,
@@ -71,13 +71,13 @@ class VistaFechas extends StatelessWidget {
           children: [
             Text(
               '${l.length}',
-              style: Theme.of(context).textTheme.displaySmall
+              style: Theme.of(context).textTheme.titleMedium
                   ?.copyWith(color: textoSobre(tono)),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 8),
             Text(
               rotulo,
-              style: Theme.of(context).textTheme.titleLarge
+              style: Theme.of(context).textTheme.titleMedium
                   ?.copyWith(color: textoSobre(tono)),
             ),
           ],

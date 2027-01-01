@@ -10,6 +10,7 @@ import '../dominio/repeticion.dart';
 import '../dominio/sugerencias.dart';
 import '../servicios/almacen.dart';
 import 'comunes.dart';
+import 'tema.dart';
 
 Future<void> abrirEditor(
   BuildContext context,
@@ -38,7 +39,7 @@ class Editor extends StatefulWidget {
 
 class _EditorState extends State<Editor> {
   late final DatosRecordatorio d;
-  late final TextEditingController titulo, descripcion, etiquetas, intervalo;
+  late final TextEditingController titulo, descripcion, intervalo;
   final subtarea = TextEditingController();
   List<Adjunto> adjuntos = [];
   final nuevos = <(String, Uint8List)>[];
@@ -84,7 +85,6 @@ class _EditorState extends State<Editor> {
           );
     titulo = TextEditingController(text: d.titulo);
     descripcion = TextEditingController(text: d.descripcion);
-    etiquetas = TextEditingController(text: d.etiquetas.join(', '));
     intervalo = TextEditingController(
       text: '${d.intervalo < 2 ? 2 : d.intervalo}',
     );
@@ -100,7 +100,7 @@ class _EditorState extends State<Editor> {
 
   @override
   void dispose() {
-    for (final c in [titulo, descripcion, etiquetas, intervalo, subtarea]) {
+    for (final c in [titulo, descripcion, intervalo, subtarea]) {
       c.dispose();
     }
     super.dispose();
@@ -164,7 +164,6 @@ class _EditorState extends State<Editor> {
     _agregarSubtarea();
     d.titulo = titulo.text;
     d.descripcion = descripcion.text;
-    d.etiquetas = etiquetas.text.split(',');
     d.intervalo = int.tryParse(intervalo.text) ?? 1;
     if (d.titulo.trim().isEmpty) {
       mensaje(context, 'Escribe un título');
@@ -186,6 +185,146 @@ class _EditorState extends State<Editor> {
     await a.pedirPermiso();
     if (mounted) Navigator.pop(context);
   }
+
+  /// Pide un nombre, guarda y refresca las opciones.
+  Future<void> _conNombre(
+    String titulo,
+    String inicial,
+    Future<void> Function(String) guardar,
+  ) async {
+    final n = await pedirTexto(context, titulo, inicial: inicial);
+    if (n == null || n.isEmpty) return;
+    try {
+      await guardar(n);
+    } on ArgumentError catch (e) {
+      if (mounted) mensaje(context, '${e.message}');
+      return;
+    }
+    await a.recargar();
+    if (mounted) setState(() {});
+  }
+
+  Widget _comboLista() {
+    final actual = a.listas.where((l) => l.id == d.listaId).firstOrNull;
+    return Row(
+      children: [
+        Expanded(
+          child: DropdownButtonFormField<String?>(
+            key: ValueKey('lista-${actual?.id}-${actual?.nombre}'),
+            initialValue: actual?.id,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Lista'),
+            items: [
+              const DropdownMenuItem(value: null, child: Text('Sin lista')),
+              for (final l in a.listas)
+                DropdownMenuItem(value: l.id, child: Text(l.nombre)),
+            ],
+            onChanged: (v) => setState(() => d.listaId = v),
+          ),
+        ),
+        IconButton(
+          tooltip: 'Agregar lista',
+          icon: const Icon(Icons.add_circle, color: azul),
+          onPressed: () => _conNombre('Nueva lista', '', (n) async {
+            d.listaId = await a.repo.guardarLista(n);
+          }),
+        ),
+        IconButton(
+          tooltip: 'Editar lista',
+          icon: const Icon(Icons.edit),
+          color: acento,
+          onPressed: actual == null
+              ? null
+              : () => _conNombre(
+                  'Editar lista',
+                  actual.nombre,
+                  (n) => a.repo.guardarLista(n, id: actual.id),
+                ),
+        ),
+      ],
+    );
+  }
+
+  bool _puesta(String nombre) =>
+      d.etiquetas.any((e) => e.toLowerCase() == nombre.toLowerCase());
+
+  void _marcar(String nombre, bool si) => setState(() {
+    d.etiquetas = [
+      for (final e in d.etiquetas)
+        if (e.toLowerCase() != nombre.toLowerCase()) e,
+      if (si) nombre,
+    ];
+  });
+
+  Widget _comboEtiquetas() => Row(
+    children: [
+      Expanded(
+        child: MenuAnchor(
+          crossAxisUnconstrained: false,
+          menuChildren: [
+            if (a.todasEtiquetas.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(12),
+                child: Text('Todavía no hay etiquetas.'),
+              ),
+            for (final e in a.todasEtiquetas)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 220,
+                    child: CheckboxMenuButton(
+                      value: _puesta(e.nombre),
+                      closeOnActivate: false,
+                      onChanged: (v) => _marcar(e.nombre, v ?? false),
+                      child: Text(e.nombre),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Editar etiqueta ${e.nombre}',
+                    icon: const Icon(Icons.edit, size: 18, color: acento),
+                    onPressed: () => _conNombre('Editar etiqueta', e.nombre, (
+                      n,
+                    ) async {
+                      final nuevo = await a.repo.guardarEtiqueta(n, id: e.id);
+                      if (_puesta(e.nombre)) {
+                        _marcar(e.nombre, false);
+                        _marcar(nuevo, true);
+                      }
+                    }),
+                  ),
+                ],
+              ),
+          ],
+          builder: (context, menu, _) => InkWell(
+            onTap: () => menu.isOpen ? menu.close() : menu.open(),
+            child: InputDecorator(
+              decoration: const InputDecoration(
+                labelText: 'Etiquetas',
+                suffixIcon: Icon(Icons.arrow_drop_down),
+              ),
+              child: d.etiquetas.isEmpty
+                  ? const Text('Sin etiquetas')
+                  : Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        for (final e in d.etiquetas) Pastilla(e, azul),
+                      ],
+                    ),
+            ),
+          ),
+        ),
+      ),
+      IconButton(
+        tooltip: 'Agregar etiqueta',
+        icon: const Icon(Icons.add_circle, color: azul),
+        onPressed: () => _conNombre('Nueva etiqueta', '', (n) async {
+          _marcar(await a.repo.guardarEtiqueta(n), true);
+        }),
+      ),
+    ],
+  );
 
   Widget _adjunto(String nombre, Uint8List bytes, VoidCallback quitar) {
     final imagen = RegExp(
@@ -245,6 +384,10 @@ class _EditorState extends State<Editor> {
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: fondo,
+                foregroundColor: acento,
+              ),
               onPressed: _guardar,
               child: const Text('Guardar'),
             ),
@@ -396,23 +539,9 @@ class _EditorState extends State<Editor> {
                 onChanged: (v) => setState(() => d.categoriaId = v),
               ),
               salto,
-              DropdownButtonFormField<String?>(
-                initialValue: d.listaId,
-                decoration: const InputDecoration(labelText: 'Lista'),
-                items: [
-                  const DropdownMenuItem(value: null, child: Text('Sin lista')),
-                  for (final l in a.listas)
-                    DropdownMenuItem(value: l.id, child: Text(l.nombre)),
-                ],
-                onChanged: (v) => d.listaId = v,
-              ),
+              _comboLista(),
               salto,
-              TextField(
-                controller: etiquetas,
-                decoration: const InputDecoration(
-                  labelText: 'Etiquetas, separadas por comas',
-                ),
-              ),
+              _comboEtiquetas(),
               salto,
               const Text('Subtareas'),
               for (final (i, (texto, hecha)) in d.subtareas.indexed)

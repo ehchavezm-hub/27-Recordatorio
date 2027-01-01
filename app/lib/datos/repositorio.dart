@@ -421,6 +421,32 @@ class Repositorio {
     await (db.delete(db.listas)..where((t) => t.id.equals(id))).go();
   });
 
+  /// Crea o renombra una etiqueta. Al crear, si ya existe devuelve esa.
+  /// Devuelve el nombre que queda guardado.
+  Future<String> guardarEtiqueta(String nombre, {String? id}) async {
+    final n = nombre.trim();
+    if (n.isEmpty || n.contains(',')) {
+      throw ArgumentError('Escribe un nombre sin comas');
+    }
+    final igual = (await db.select(db.etiquetas).get())
+        .where((e) => e.nombre.toLowerCase() == n.toLowerCase() && e.id != id)
+        .firstOrNull;
+    if (igual != null) {
+      if (id != null) throw ArgumentError('Ya existe esa etiqueta');
+      return igual.nombre;
+    }
+    await db
+        .into(db.etiquetas)
+        .insertOnConflictUpdate(
+          EtiquetasCompanion.insert(
+            id: id ?? _uuid.v4(),
+            actualizado: _ts,
+            nombre: n,
+          ),
+        );
+    return n;
+  }
+
   // Borrar todo y copia de seguridad
 
   Future<void> borrarTodo() => db.transaction(() async {

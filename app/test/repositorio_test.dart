@@ -134,4 +134,19 @@ void main() {
     expect(ics, contains('RRULE:FREQ=DAILY'));
     expect(ics, contains(r'SUMMARY:=SUMA(1)\, "x"'));
   });
+
+  test('crear y renombrar etiquetas', () async {
+    final id = await repo.guardar(datos());
+    final banco = (await db.select(db.etiquetas).get()).single;
+    expect(await repo.guardarEtiqueta('BANCO'), 'banco');
+    await repo.guardarEtiqueta('casa');
+    await expectLater(
+      repo.guardarEtiqueta('Casa', id: banco.id),
+      throwsArgumentError,
+    );
+    await repo.guardarEtiqueta('pagos', id: banco.id);
+    final marca = (await db.select(db.etiquetasDeRecordatorio).get()).single;
+    expect((marca.recordatorioId, marca.etiquetaId), (id, banco.id));
+    expect(await db.select(db.etiquetas).get(), hasLength(2));
+  });
 }

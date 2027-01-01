@@ -66,11 +66,11 @@ ThemeData temaClaro() {
   final textos = TextTheme(
     displayLarge: _normal(52),
     displayMedium: _normal(44),
-    displaySmall: _normal(36),
+    displaySmall: _normal(28),
     headlineLarge: _normal(30),
     headlineMedium: _normal(26),
     headlineSmall: _normal(22),
-    titleLarge: _normal(21),
+    titleLarge: _normal(18),
     titleMedium: _normal(16),
     titleSmall: _normal(14),
     bodyLarge: _normal(16),
