@@ -8,7 +8,7 @@ on:
     paths: ['.github/workflows/iphone.yml']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   ipa:
@@ -36,3 +36,9 @@ jobs:
         with:
           name: recordatorios-iphone
           path: recordatorios.ipa
+      - name: Publicar para descarga directa
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view iphone >/dev/null 2>&1 || gh release create iphone --title "App de iPhone (sin firmar)" --notes "Archivo .ipa de prueba. Se instala con Sideloadly."
+          gh release upload iphone recordatorios.ipa --clobber
