@@ -1,0 +1,38 @@
+name: App de iPhone (sin firmar)
+
+# A mano desde la pestaña Actions, o cuando cambia este archivo.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/iphone.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Flutter
+        run: |
+          git clone --depth 1 --branch 3.50.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Compilar
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter test
+          flutter build ios --release --no-codesign
+      - name: Empaquetar
+        working-directory: app/build/ios/iphoneos
+        run: |
+          mkdir Payload
+          cp -R Runner.app Payload/
+          zip -qr "$GITHUB_WORKSPACE/recordatorios.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recordatorios-iphone
+          path: recordatorios.ipa
