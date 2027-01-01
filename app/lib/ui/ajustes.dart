@@ -172,7 +172,7 @@ class VistaAjustes extends StatelessWidget {
           icon: const Icon(Icons.notifications_outlined),
           label: const Text('Permitir notificaciones'),
           onPressed: () async {
-            final ok = await a.avisos.pedirPermiso();
+            final ok = await a.pedirPermiso();
             if (context.mounted) {
               mensaje(
                 context,

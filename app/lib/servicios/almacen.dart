@@ -103,8 +103,7 @@ class Almacen extends ChangeNotifier {
         )
         .join('\n');
     if (firma != _programado) {
-      _programado = firma;
-      await avisos.programar(proximos);
+      if (await avisos.programar(proximos)) _programado = firma;
     }
   }
 
@@ -166,6 +165,14 @@ class Almacen extends ChangeNotifier {
       if (!avisos.programables) await avisos.mostrar(_aviso(r, momentoDe(r)));
     }
     notifyListeners();
+  }
+
+  /// Pide permiso y vuelve a programar: antes de darlo no se podía.
+  Future<bool> pedirPermiso() async {
+    final ok = await avisos.pedirPermiso();
+    _programado = '';
+    await recargar();
+    return ok;
   }
 
   void descartar(Recordatorio r) {

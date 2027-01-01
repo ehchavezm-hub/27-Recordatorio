@@ -136,10 +136,18 @@ class Avisos {
   }
 
   /// Reprograma los 60 avisos más próximos (iOS admite 64 pendientes).
-  Future<void> programar(List<Aviso> avisos) async {
-    if (!_listo || !programables) return;
+  /// Devuelve false si falló, para volver a intentarlo.
+  Future<bool> programar(List<Aviso> avisos) async {
+    if (!_listo || !programables) return true;
     try {
       await _plugin.cancelAllPendingNotifications();
+      // Sin permiso de alarmas exactas, Android puede retrasar el aviso,
+      // pero es mejor que no avisar.
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      final exacto = await android?.canScheduleExactNotifications() ?? true;
       for (final a in avisos.take(60)) {
         await _plugin.zonedSchedule(
           id: a.id,
@@ -147,11 +155,15 @@ class Avisos {
           body: a.cuerpo,
           scheduledDate: tz.TZDateTime.from(a.momento, tz.UTC),
           notificationDetails: _detalles(a),
-          androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+          androidScheduleMode: exacto
+              ? AndroidScheduleMode.exactAllowWhileIdle
+              : AndroidScheduleMode.inexactAllowWhileIdle,
         );
       }
     } catch (e) {
       debugPrint('No se pudieron programar los avisos: $e');
+      return false;
     }
+    return true;
   }
 }

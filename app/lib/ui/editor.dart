@@ -183,7 +183,7 @@ class _EditorState extends State<Editor> {
       await a.repo.adjuntar(id, nombre, bytes);
     }
     // El permiso se pide la primera vez que hace falta.
-    await a.avisos.pedirPermiso();
+    await a.pedirPermiso();
     if (mounted) Navigator.pop(context);
   }
 
