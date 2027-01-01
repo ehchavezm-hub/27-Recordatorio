@@ -3,200 +3,139 @@
 h1,h2,h3,th,strong,b{font-weight:400}h1{font-size:2em}h2{font-size:1.5em;color:#2F4858;border-bottom:2px solid #A65E3A;padding-bottom:4px;margin-top:2em}h3{font-size:1.15em;color:#A65E3A}
 p,li,td{color:#141414}h1+p{color:#6B7078}li::marker{color:#A65E3A}
 table{border-collapse:collapse;width:100%}th,td{border:1px solid #e3e1dc;padding:6px 10px;text-align:left}th{background:#A65E3A;color:#FFFFFF}tr:nth-child(even) td{background:#F6F5F1}img{vertical-align:middle}pre{background:#F6F5F1;padding:12px;overflow-x:auto;font-size:13px;line-height:1.35}a{color:#A65E3A}</style></head><body>
-<h1>Arquitectura: app de recordatorios</h1>
-<p>Propuesta para revisar. Todavía no hay código. Los números entre paréntesis son los ítems del alcance.</p>
-<h2>1. Tecnología propuesta</h2>
+<h1>Arquitectura detallada: app de recordatorios</h1>
+<p>Versión 2. Reemplaza a la anterior, que usaba Supabase. Es el diseño para revisar: la sincronización y los avisos por Calendar todavía no están programados.</p>
+<h2>1. Objetivo y alcance</h2>
+<p>Los mismos recordatorios en el iPhone, la laptop de la empresa y la laptop personal, con avisos en los tres.</p>
+<p>Entra en esta etapa: lo ya construido del Nivel 1, más inicio de sesión, sincronización, adjuntos y copias en Drive y avisos por Google Calendar. Con esto se adelantan los ítems 1.1 (solo Google), 11.4 y 19.1 del Nivel 2.</p>
+<p>Queda para después: grupos, asignación, compartir, comentarios, actividad y correo.</p>
+<p>Decisiones tomadas: Google y Neon, con las mínimas herramientas posibles y sin servidor propio.</p>
+<h2>2. Piezas</h2>
 <table>
 <thead>
 <tr>
-<th>Parte</th>
-<th>Propuesta</th>
-<th>Motivo</th>
+<th>Pieza</th>
+<th>Para qué sirve</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>App (web, Android, iOS, escritorio)</td>
-<td>Flutter</td>
-<td>Un solo código para todas las plataformas (G1)</td>
+<td>App en Flutter (la actual)</td>
+<td>Pantallas, lógica y copia local de los datos</td>
 </tr>
 <tr>
-<td>Datos en el dispositivo</td>
-<td>SQLite, con la librería Drift</td>
-<td>Funciona sin conexión (11.3)</td>
+<td>GitHub Pages</td>
+<td>Publica la web, como hoy</td>
 </tr>
 <tr>
-<td>Avisos locales</td>
-<td>flutter_local_notifications</td>
-<td>Cubre Android, iOS, macOS, Linux, Windows y web, con límites en web</td>
+<td>Neon: base PostgreSQL</td>
+<td>Datos compartidos entre equipos</td>
 </tr>
 <tr>
-<td>Partes nativas</td>
-<td>Swift y Kotlin</td>
-<td>Widgets, centro de control, botón de acción, reloj y alarma urgente</td>
+<td>Neon: Data API</td>
+<td>La app lee y guarda por internet sin servidor propio</td>
 </tr>
 <tr>
-<td>Nube (solo Nivel 2)</td>
-<td>Supabase, plan gratuito</td>
-<td>Base de datos, inicio de sesión, archivos y funciones</td>
+<td>Neon: inicio de sesión</td>
+<td>Entrar con la cuenta de Google</td>
 </tr>
 <tr>
-<td>Push (solo Nivel 2)</td>
-<td>Firebase Cloud Messaging, con APNs en iOS</td>
-<td>Avisos enviados desde el servidor</td>
+<td>Google Drive</td>
+<td>Archivos adjuntos y copias</td>
 </tr>
 <tr>
-<td>Correo (solo Nivel 2)</td>
-<td>Proveedor de correo por elegir</td>
-<td>Supabase no es un servicio de correo masivo</td>
+<td>Google Calendar</td>
+<td>Avisos a la hora, con la app cerrada</td>
 </tr>
 </tbody>
 </table>
-<h2>2. Nivel 1: todo en el dispositivo</h2>
-<pre><code>+------------------------------------------------------+
-|  Pantallas                                           |
-|  Hoy, próximos, vencidos, calendario, lista,         |
-|  búsqueda, papelera, ajustes                         |
-+------------------------------------------------------+
-|  Lógica                                              |
-|  Recordatorios | Repetición | Avisos | Organización  |
-|  Papelera | Importar, exportar y copia               |
-+------------------------------------------------------+
-|  Datos locales: base SQLite + carpeta de adjuntos    |
-+------------------------------------------------------+
-|  Sistema operativo                                   |
-|  Notificaciones, alarmas, calendario, ubicación,     |
-|  widgets, reloj                                      |
-+------------------------------------------------------+
+<p>Cuentas que administras: Neon y Google, además de GitHub que ya usas.</p>
+<pre><code>   iPhone            Laptop empresa        Laptop personal
+     |                     |                      |
+     +---------------------+----------------------+
+                           |
+                App web (GitHub Pages)
+             copia local en cada equipo
+                           |
+          +----------------+------------------+
+          |                                   |
+   Neon                                Google
+   - inicio de sesión                  - Calendar: avisos
+     (con tu cuenta de Google)         - Drive: adjuntos y copias
+   - Data API con reglas de acceso
+   - PostgreSQL: los datos
 </code></pre>
-<p>No hay servidor ni cuentas. La versión web necesita un hospedaje que entregue la página, pero los datos quedan en el navegador.</p>
-<h3>Módulos</h3>
+<h2>3. Cómo se usa en cada equipo</h2>
 <table>
 <thead>
 <tr>
-<th>Módulo</th>
-<th>Responsabilidad</th>
-<th>Ítems</th>
+<th>Equipo</th>
+<th>App</th>
+<th>Avisos</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Recordatorios</td>
-<td>Crear, editar, estados, prioridad, subtareas, adjuntos, duplicar</td>
-<td>2.1 a 2.6</td>
+<td>iPhone</td>
+<td>Web agregada a la pantalla de inicio</td>
+<td>App Google Calendar instalada, con notificaciones permitidas</td>
 </tr>
 <tr>
-<td>Repetición</td>
-<td>Calcular la siguiente fecha y registrar incumplimientos</td>
-<td>3.1 a 3.4</td>
-</tr>
-<tr>
-<td>Organización</td>
-<td>Categorías, etiquetas, listas, plantillas, orden</td>
-<td>4.1 a 4.5</td>
-</tr>
-<tr>
-<td>Avisos</td>
-<td>Programar, posponer, horario silencioso, alarma urgente</td>
-<td>2.7, 2.8, 5.1, 5.2, 5.4 a 5.6</td>
-</tr>
-<tr>
-<td>Acceso rápido</td>
-<td>Widgets, control y botón de acción</td>
-<td>6.1 a 6.3</td>
-</tr>
-<tr>
-<td>Vistas y búsqueda</td>
-<td>Listados, filtros, tema claro</td>
-<td>7.1 a 7.4</td>
-</tr>
-<tr>
-<td>Calendario</td>
-<td>Leer y escribir en el calendario del equipo</td>
-<td>8.1, 8.2</td>
-</tr>
-<tr>
-<td>Ubicación</td>
-<td>Avisos al llegar o salir, solo móvil</td>
-<td>9.1</td>
-</tr>
-<tr>
-<td>Datos</td>
-<td>Papelera, importar, exportar, copia, borrar todo</td>
-<td>1.4, 10.1, 11.1, 11.2, 11.5</td>
-</tr>
-<tr>
-<td>Sugerencias</td>
-<td>Agrupación con reglas dentro del equipo</td>
-<td>13.1</td>
+<td>Laptops</td>
+<td>Web en el navegador</td>
+<td>Google Calendar abierto en el navegador, con notificaciones permitidas</td>
 </tr>
 </tbody>
 </table>
-<p>Los ajustes de zona horaria (1.2, 1.3) y la accesibilidad (12.1 a 12.3) afectan a todos los módulos.</p>
-<h2>3. Nivel 2: dispositivo y nube</h2>
-<pre><code>+-----------------------------+        +--------------------------------+
-|  App (la del Nivel 1)       |        |  Supabase                      |
-|  + inicio de sesión         |&lt;------&gt;|  Autenticación Google y Apple  |
-|  + grupos y asignación      |  sync  |  Base de datos PostgreSQL      |
-|  + motor de sincronización  |        |  Reglas de acceso por fila     |
-|  Base SQLite local          |        |  Archivos adjuntos             |
-+-----------------------------+        |  Funciones programadas         |
-              ^                        +--------------------------------+
-              |                                 |              |
-              |            push                 v              v
-              +---------------------------  FCM / APNs      Correo
-                                            y web push
-</code></pre>
-<p>La app sigue leyendo y escribiendo primero en el dispositivo. La nube recibe los cambios cuando hay conexión. Así el Nivel 2 se agrega al Nivel 1 sin rehacerlo.</p>
-<h3>Módulos nuevos</h3>
+<p>El APK de Android sigue funcionando como hoy, solo en el teléfono. Sincronizarlo queda para después.</p>
+<h2>4. Inicio de sesión y permisos de Google</h2>
+<p>Son dos pasos distintos, y los dos usan tu cuenta de Google.</p>
+<ol>
+<li>Entrar: Neon reconoce quién eres y entrega una credencial temporal para leer y guardar tus datos.</li>
+<li>Conectar Google: das permiso para Calendar y Drive. Esa credencial dura poco (alrededor de una hora) y se renueva con un toque dentro de la app.</li>
+</ol>
+<p>Permisos que pide la app, ambos limitados a lo que ella misma crea:</p>
 <table>
 <thead>
 <tr>
-<th>Módulo</th>
-<th>Responsabilidad</th>
-<th>Ítems</th>
+<th>Permiso</th>
+<th>Qué permite</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Cuenta</td>
-<td>Inicio de sesión y borrado de cuenta</td>
-<td>1.1, 1.5</td>
+<td>calendar.app.created</td>
+<td>Crear un calendario propio &quot;Recordatorios&quot; y manejar sus eventos</td>
 </tr>
 <tr>
-<td>Migración</td>
-<td>Subir todo lo del Nivel 1 la primera vez</td>
-<td>19.1</td>
-</tr>
-<tr>
-<td>Sincronización</td>
-<td>Enviar y recibir cambios</td>
-<td>11.4</td>
-</tr>
-<tr>
-<td>Grupos</td>
-<td>Grupos, miembros, administrador, listas compartidas</td>
-<td>15.1 a 15.3</td>
-</tr>
-<tr>
-<td>Compartir y asignar</td>
-<td>Permisos, asignación a varias personas, rechazo</td>
-<td>14.1 a 14.3, 16.1 a 16.3</td>
-</tr>
-<tr>
-<td>Actividad</td>
-<td>Registro de cambios y comentarios</td>
-<td>17.1, 17.2</td>
-</tr>
-<tr>
-<td>Avisos del servidor</td>
-<td>Push, correo, web cerrada, avisos entre miembros</td>
-<td>5.3, 5.7, 18.1</td>
+<td>drive.appdata</td>
+<td>Usar una carpeta oculta, propia de la app. No ve tus demás archivos</td>
 </tr>
 </tbody>
 </table>
-<h2>4. Modelo de datos</h2>
-<h3>Desde el Nivel 1</h3>
+<p>Consecuencia: si la credencial venció, los cambios se guardan en Neon igual, pero el calendario se actualiza cuando tocas &quot;Conectar con Google&quot;. La app mostrará cuántos avisos faltan actualizar. Los avisos ya creados siguen llegando.</p>
+<h2>5. Datos</h2>
+<h3>5.1 En cada equipo</h3>
+<p>Se mantiene la base local actual. La app lee y escribe primero ahí, así funciona sin conexión. Se agregan:</p>
+<table>
+<thead>
+<tr>
+<th>Tabla</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cambios_pendientes</td>
+<td>Qué registro falta enviar a Neon</td>
+</tr>
+<tr>
+<td>estado_sincronizacion</td>
+<td>Hasta dónde se recibió y cuándo</td>
+</tr>
+</tbody>
+</table>
+<h3>5.2 En Neon</h3>
 <table>
 <thead>
 <tr>
@@ -206,165 +145,145 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #e3e1dc;padding
 </thead>
 <tbody>
 <tr>
-<td>recordatorio</td>
-<td>título, descripción, fecha y hora, zona horaria, prioridad, estado, urgente, lista, categoría, orden</td>
+<td>recordatorios</td>
+<td>título, descripción, fecha, inicio, zona, prioridad, estado, urgente, repetición, pospuesto, categoría, lista, orden</td>
 </tr>
 <tr>
-<td>regla_repeticion</td>
-<td>tipo, intervalo, días de la semana</td>
+<td>ocurrencias</td>
+<td>recordatorio, fecha, completada o incumplida</td>
 </tr>
 <tr>
-<td>ocurrencia</td>
-<td>cada fecha de un recordatorio: pendiente, completada o incumplida</td>
+<td>subtareas</td>
+<td>recordatorio, texto, hecha, orden</td>
 </tr>
 <tr>
-<td>subtarea</td>
-<td>texto, hecha, orden</td>
+<td>adjuntos</td>
+<td>recordatorio, nombre, identificador del archivo en Drive</td>
 </tr>
 <tr>
-<td>adjunto</td>
-<td>nombre, tipo, ruta del archivo</td>
-</tr>
-<tr>
-<td>categoria</td>
+<td>categorias</td>
 <td>nombre, color, icono</td>
 </tr>
 <tr>
-<td>etiqueta y recordatorio_etiqueta</td>
-<td>etiquetas libres</td>
+<td>etiquetas y etiquetas_de_recordatorio</td>
+<td>nombre y relación</td>
 </tr>
 <tr>
-<td>lista y plantilla</td>
-<td>listas y plantillas</td>
+<td>listas</td>
+<td>nombre</td>
 </tr>
 <tr>
-<td>lugar</td>
-<td>nombre, coordenadas, radio, al llegar o al salir</td>
+<td>ajustes</td>
+<td>horario silencioso y preferencias comunes</td>
 </tr>
 <tr>
-<td>ajuste</td>
-<td>zona horaria, horario silencioso, preferencias</td>
+<td>eventos_calendario</td>
+<td>recordatorio, identificador del evento, versión ya enviada</td>
+</tr>
+<tr>
+<td>personas_permitidas</td>
+<td>correos que pueden usar la app</td>
 </tr>
 </tbody>
 </table>
-<p>Cuatro reglas desde el primer día, para que el paso al Nivel 2 no obligue a rehacer la base:</p>
-<ol>
-<li>Cada registro tiene un identificador único universal (UUID).</li>
-<li>Cada registro guarda cuándo se modificó.</li>
-<li>Borrar solo marca la fecha de borrado. La papelera la elimina a los 30 días.</li>
-<li>Las fechas guardan la hora universal y la zona horaria elegida.</li>
-</ol>
-<h3>Se agregan en el Nivel 2</h3>
-<table>
-<thead>
-<tr>
-<th>Tabla</th>
-<th>Contenido principal</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>usuario</td>
-<td>cuenta y preferencias</td>
-</tr>
-<tr>
-<td>grupo y miembro</td>
-<td>grupos, personas y quién es administrador</td>
-</tr>
-<tr>
-<td>permiso</td>
-<td>ver, editar o administrar, por tarea o lista</td>
-</tr>
-<tr>
-<td>asignacion</td>
-<td>recordatorio, persona, estado: pendiente, rechazada o completada</td>
-</tr>
-<tr>
-<td>actividad</td>
-<td>quién hizo qué y cuándo</td>
-</tr>
-<tr>
-<td>comentario</td>
-<td>texto, autor, fecha</td>
-</tr>
-<tr>
-<td>dispositivo</td>
-<td>identificador para enviar push</td>
-</tr>
-</tbody>
-</table>
-<h2>5. Cómo funcionan los avisos</h2>
-<ol>
-<li>Al guardar un recordatorio, la app calcula las próximas fechas.</li>
-<li>Las programa en el sistema operativo del equipo.</li>
-<li>Al abrir la app, y al completar o posponer, vuelve a programar.</li>
-<li>En el Nivel 2, el servidor además envía los avisos que vienen de otras personas.</li>
-</ol>
-<p>iOS admite un número limitado de avisos pendientes (64). Por eso se programan solo los más próximos y se renuevan.</p>
-<h2>6. Límites por plataforma</h2>
-<table>
-<thead>
-<tr>
-<th>Función</th>
-<th>Android</th>
-<th>iOS</th>
-<th>Escritorio</th>
-<th>Web</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Aviso con la app cerrada, sin nube</td>
-<td>Sí, con permiso de alarmas exactas</td>
-<td>Sí</td>
-<td>Por comprobar en Windows y Linux</td>
-<td>No</td>
-</tr>
-<tr>
-<td>Alarma urgente en silencio (2.7)</td>
-<td>Por comprobar</td>
-<td>Con AlarmKit desde iOS 26</td>
-<td>Por comprobar</td>
-<td>No</td>
-</tr>
-<tr>
-<td>Ubicación (9.1)</td>
-<td>Sí</td>
-<td>Sí</td>
-<td>No, según el alcance</td>
-<td>No, según el alcance</td>
-</tr>
-<tr>
-<td>Widgets y acceso rápido (6)</td>
-<td>Widgets y ajustes rápidos</td>
-<td>Widgets, centro de control, botón de acción</td>
-<td>Por comprobar</td>
-<td>No</td>
-</tr>
-<tr>
-<td>Reloj (5.6)</td>
-<td>App aparte para Wear OS</td>
-<td>App aparte para Apple Watch</td>
-<td>No aplica</td>
-<td>No aplica</td>
-</tr>
-<tr>
-<td>Calendario (8)</td>
-<td>Calendario del equipo</td>
-<td>Calendario del equipo</td>
-<td>Por comprobar</td>
-<td>Solo exportar .ics</td>
-</tr>
-</tbody>
-</table>
-<p>Calendario: al usar el calendario del equipo, la app no necesita nube propia en el Nivel 1. La sincronización con Google o Apple la hace el sistema con la cuenta que la persona ya tenga. Esto resuelve en móvil la contradicción de 8.2.</p>
-<h2>7. Seguridad</h2>
+<p>Todas las tablas de datos llevan además: identificador único, usuario dueño, fecha de modificación, fecha de borrado y número de cambio que asigna la base.</p>
+<p>El contenido de los adjuntos no se guarda en Neon, para no gastar su espacio.</p>
+<h2>6. Seguridad</h2>
 <ul>
-<li>Nivel 1: los datos no salen del equipo. La copia de seguridad es un archivo que la persona guarda donde quiera; conviene ofrecer protegerlo con contraseña.</li>
-<li>Nivel 2: conexión cifrada, reglas de acceso por fila para que cada quien vea solo lo suyo o lo compartido, y archivos con acceso restringido.</li>
+<li>Cada tabla tiene reglas de acceso por fila: solo se ve y se cambia lo propio. Una tabla sin reglas queda expuesta, así que habrá una prueba que lo verifique con dos cuentas.</li>
+<li>Solo pueden usar la app los correos de personas_permitidas. Sin esto, cualquiera con cuenta de Google podría ocupar tu cuota.</li>
+<li>El repositorio es público. La dirección de la Data API, la del inicio de sesión y el ID de cliente de Google se verán en la app, y está previsto que así sea. La cadena de conexión, las contraseñas y el secreto de cliente nunca van al repositorio ni a la app.</li>
+<li>La Data API aceptará pedidos del navegador solo desde la dirección de la web publicada.</li>
+<li>Tus recordatorios saldrán del equipo: quedan en Neon, y en Google Calendar sus títulos y descripciones.</li>
 </ul>
-<h2>8. Límites del plan gratuito de Supabase</h2>
-<p>Según fuentes consultadas; confirmar en supabase.com/pricing.</p>
+<h2>7. Sincronización</h2>
+<p>Cuándo: al abrir la app, al volver a ella, después de cada cambio y al recuperar la conexión. No se consulta todo el tiempo, para no gastar horas de cómputo de Neon.</p>
+<p>Orden:</p>
+<ol>
+<li>Enviar los cambios pendientes.</li>
+<li>Recibir lo que tenga un número de cambio mayor al último recibido, con un pequeño margen para no saltarse nada.</li>
+<li>Aplicar en la base local.</li>
+<li>Actualizar el calendario, si hay credencial de Google.</li>
+</ol>
+<p>Conflictos: si el mismo recordatorio cambió en dos equipos, gana la modificación más reciente según la hora del equipo. Una más antigua que llega tarde se descarta.</p>
+<p>Borrados: hoy la app elimina filas en varios casos (vaciar la papelera, quitar categorías, listas, etiquetas y adjuntos, y editar un recordatorio). Se cambiará para marcarlas como borradas, porque si no, otro equipo las volvería a subir. Pasados los 30 días de la papelera se limpia el contenido y queda solo la marca.</p>
+<p>Primera vez: lo que ya tengas en cada equipo se sube y se junta. Las categorías, listas y etiquetas con el mismo nombre se unen para no duplicarse. Antes, la app ofrecerá guardar una copia.</p>
+<h2>8. Avisos con Google Calendar</h2>
+<p>La app crea un calendario aparte llamado &quot;Recordatorios&quot;. Cada recordatorio pendiente es un evento con aviso.</p>
+<table>
+<thead>
+<tr>
+<th>En la app</th>
+<th>En el calendario</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Crear o editar</td>
+<td>Crear o cambiar el evento</td>
+</tr>
+<tr>
+<td>Completar sin repetición</td>
+<td>Quitar el evento</td>
+</tr>
+<tr>
+<td>Completar con repetición</td>
+<td>Mover la serie a la siguiente fecha</td>
+</tr>
+<tr>
+<td>Posponer</td>
+<td>Mover el aviso a la nueva hora</td>
+</tr>
+<tr>
+<td>Enviar a la papelera</td>
+<td>Quitar el evento</td>
+</tr>
+<tr>
+<td>Restaurar</td>
+<td>Crearlo de nuevo</td>
+</tr>
+</tbody>
+</table>
+<p>Repeticiones: van como series del propio Calendar, así siguen avisando aunque no abras la app.</p>
+<table>
+<thead>
+<tr>
+<th>Repetición</th>
+<th>Serie en Calendar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cada día, semana o año</td>
+<td>Diaria, semanal o anual</td>
+</tr>
+<tr>
+<td>Cada mes</td>
+<td>Mensual. Si el día no existe, como el 31 de febrero, usa el último del mes</td>
+</tr>
+<tr>
+<td>Cada N días</td>
+<td>Diaria con intervalo N</td>
+</tr>
+<tr>
+<td>Días de la semana</td>
+<td>Semanal en esos días</td>
+</tr>
+</tbody>
+</table>
+<p>Identificadores: el de cada evento se calcula a partir del recordatorio, para que dos equipos no creen dos veces el mismo.</p>
+<p>Horario silencioso: hoy la app avisa sin sonido. En un evento de Calendar no se puede pedir un aviso mudo. Propuesta: a los recordatorios no urgentes dentro de ese horario se les crea el evento sin aviso.</p>
+<p>Límite: la alarma urgente que suena con el iPhone en silencio no se consigue por este medio.</p>
+<p>En la web se desactivan los avisos propios de la app cuando Calendar está conectado, para no recibir dos.</p>
+<h2>9. Adjuntos y copias</h2>
+<ul>
+<li>Al adjuntar, el archivo se guarda en el equipo y luego se sube a la carpeta oculta de Drive.</li>
+<li>Los otros equipos lo descargan cuando se abre.</li>
+<li>Al borrarlo, se elimina de Drive pasado el plazo de la papelera.</li>
+<li>La copia de seguridad en archivo que ya existe se mantiene. Se agrega una copia en Drive.</li>
+<li>La carpeta oculta no se ve en tu Drive y puede borrarse si quitas la app de tu cuenta. Por eso conviene seguir guardando la copia en archivo.</li>
+</ul>
+<h2>10. Límites del plan gratuito de Neon</h2>
 <table>
 <thead>
 <tr>
@@ -374,43 +293,130 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #e3e1dc;padding
 </thead>
 <tbody>
 <tr>
-<td>Base de datos</td>
-<td>500 MB</td>
+<td>Proyectos</td>
+<td>100</td>
 </tr>
 <tr>
-<td>Archivos</td>
-<td>1 GB</td>
+<td>Almacenamiento</td>
+<td>1 GB por proyecto</td>
 </tr>
 <tr>
-<td>Usuarios activos al mes</td>
-<td>50 000</td>
+<td>Cómputo</td>
+<td>100 horas-CU al mes por proyecto</td>
 </tr>
 <tr>
-<td>Proyectos activos</td>
-<td>2</td>
+<td>Tráfico de salida</td>
+<td>5 GB por proyecto al mes</td>
 </tr>
 <tr>
-<td>Pausa por inactividad</td>
-<td>Tras 1 semana</td>
+<td>Reposo</td>
+<td>Tras 5 minutos sin uso; la primera consulta después tarda más</td>
 </tr>
 </tbody>
 </table>
-<p>El límite que antes se alcanzaría es el de archivos, por los adjuntos.</p>
-<h2>9. Decisiones que requieren tu aprobación</h2>
+<p>Como la app trabaja sobre la copia local, ese despertar no detiene las pantallas.</p>
+<h2>11. Riesgos y cosas sin probar</h2>
+<table>
+<thead>
+<tr>
+<th>Riesgo</th>
+<th>Qué pasa si falla</th>
+<th>Alternativa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>La laptop de la empresa bloquea Neon o Google</td>
+<td>No sincroniza ahí</td>
+<td>Confirmarlo antes de construir</td>
+</tr>
+<tr>
+<td>Safari del iPhone bloquea la sesión de Neon, que está en otro dominio</td>
+<td>No se mantiene la sesión en el iPhone</td>
+<td>Usar la credencial de Google directamente en la Data API, también por probar</td>
+</tr>
+<tr>
+<td>La ventana de permiso de Google no abre en la web instalada en el iPhone</td>
+<td>No se conecta Calendar ahí</td>
+<td>Conectar desde Safari o desde una laptop</td>
+</tr>
+<tr>
+<td>La conexión de Flutter con Neon requiere trabajo propio</td>
+<td>Más programación</td>
+<td>Llamar a sus direcciones web o usar su librería de JavaScript</td>
+</tr>
+<tr>
+<td>La política de la empresa no permite cuentas personales</td>
+<td>No se usa en esa laptop</td>
+<td>Usar el teléfono</td>
+</tr>
+</tbody>
+</table>
+<h2>12. Orden de trabajo</h2>
+<table>
+<thead>
+<tr>
+<th>Fase</th>
+<th>Contenido</th>
+<th>Se da por buena cuando</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0. Prueba</td>
+<td>Entrar con Google, guardar un recordatorio en Neon y crear un evento</td>
+<td>Funciona en los tres equipos</td>
+</tr>
+<tr>
+<td>1. Base</td>
+<td>Tablas, reglas de acceso y lista de correos</td>
+<td>Una cuenta no puede ver lo de otra</td>
+</tr>
+<tr>
+<td>2. Sincronización</td>
+<td>Envío, recepción, borrados y primera subida</td>
+<td>Un cambio hecho en un equipo aparece en los otros, también tras estar sin conexión</td>
+</tr>
+<tr>
+<td>3. Avisos</td>
+<td>Calendario propio y repeticiones</td>
+<td>Llega el aviso al iPhone con la app cerrada</td>
+</tr>
+<tr>
+<td>4. Drive</td>
+<td>Adjuntos y copias</td>
+<td>Un adjunto se abre en otro equipo</td>
+</tr>
+<tr>
+<td>5. Publicación</td>
+<td>Web actualizada y guía de instalación</td>
+<td>Los tres equipos usan la versión nueva</td>
+</tr>
+</tbody>
+</table>
+<p>La fase 0 decide si el diseño sirve. Si falla, se ajusta antes de seguir.</p>
+<h2>13. Lo que harás tú</h2>
 <ol>
-<li>Flutter como tecnología de la app.</li>
-<li>Supabase para el Nivel 2.</li>
-<li>Web en el Nivel 1: avisa solo con la app abierta.</li>
-<li>Si dos personas editan lo mismo sin conexión, gana el último cambio y queda registrado en la actividad.</li>
-<li>Sugerencias (13.1) con reglas en el equipo, sin un modelo de IA externo.</li>
-<li>Alarma urgente en iOS solo desde iOS 26.</li>
-<li>Quien sale de un grupo mantiene lo asignado (14.3): hay que confirmar si además sigue pudiendo verlo.</li>
+<li>Crear un proyecto en Neon solo para esta app y activar la Data API y el inicio de sesión.</li>
+<li>Ejecutar en el editor SQL de Neon los archivos que yo prepare.</li>
+<li>Crear un proyecto en Google Cloud, activar Calendar y Drive, crear el ID de cliente web y agregar los usuarios de prueba.</li>
+<li>En el iPhone, instalar Google Calendar y permitir notificaciones.</li>
+</ol>
+<p>Te daré cada paso en su momento. No envíes contraseñas ni cadenas de conexión por el chat.</p>
+<h2>14. Decisiones pendientes</h2>
+<ol>
+<li>Horario silencioso: crear esos eventos sin aviso, o avisar igual.</li>
+<li>Personas permitidas: qué correos, además del tuyo.</li>
+<li>Si apruebas este diseño para empezar por la fase 0.</li>
 </ol>
 <h2>Fuentes</h2>
 <ul>
-<li><a href="https://pub.dev/packages/flutter_local_notifications">flutter_local_notifications</a></li>
-<li><a href="https://supabase.com/pricing">Precios de Supabase</a></li>
-<li><a href="https://www.macrumors.com/2025/06/11/ios-26-third-party-alarm-apps/">MacRumors: alarmas de terceros en iOS 26</a></li>
+<li><a href="https://neon.com/docs/data-api/overview">Neon Data API</a> y <a href="https://neon.com/docs/data-api/access-control">control de acceso</a></li>
+<li><a href="https://neon.com/docs/data-api/custom-authentication-providers">Neon: otros proveedores de identidad</a></li>
+<li><a href="https://neon.com/docs/introduction/plans">Planes de Neon</a></li>
+<li><a href="https://developers.google.com/workspace/calendar/api/auth">Permisos de Google Calendar</a></li>
+<li><a href="https://developers.google.com/workspace/drive/api/guides/appdata">Carpeta de la app en Drive</a></li>
+<li><a href="https://developers.google.com/identity/oauth2/web/guides/use-token-model">Credenciales temporales de Google</a></li>
 </ul>
-<p>Drift, el límite de avisos de iOS, el permiso de alarmas en Android y los widgets vienen de mi conocimiento y no los verifiqué hoy.</p>
+<p>Los límites, la carpeta de Drive y las credenciales vienen de búsquedas en esas páginas; no pude abrirlas completas. El comportamiento en Safari y en la web instalada, y el manejo de las series en Calendar, vienen de mi conocimiento y se comprobarán en las fases 0 y 3.</p>
 </body></html>
