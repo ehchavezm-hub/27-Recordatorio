@@ -52,7 +52,8 @@ dart run build_runner build
 - Web: compila; en Chromium se crearon recordatorios, con ancho de computadora y de teléfono, y siguieron ahí al recargar
 - Linux: compila, arranca y crea su base de datos
 - Android: compila el archivo APK, firmado con la clave de pruebas; no se ha probado en un teléfono ni emulador
-- iPhone, Windows y Mac: no se han compilado ni probado
+- iPhone: compila en GitHub Actions (`.github/workflows/iphone.yml`) y deja un archivo `.ipa` sin firmar; no se ha instalado ni probado en un teléfono
+- Windows y Mac: no se han compilado ni probado
 - Avisos del sistema: no se han probado en ningún equipo
 
 ## Estado por punto del alcance
